@@ -38,7 +38,15 @@ The `$` figure uses $0.09 per credit, from the 100-credit plan on evaboot.com/pr
 
 Retries hide most of a bad prompt: the checker sends the unsupported facts back and the model fixes them. So the CI gate also checks the first-pass rate, not only the outbox.
 
-The same 25 leads in CI with Ollama `qwen2.5:7b` on the runner's CPU, good prompt: 13/16 drafts grounded on the first attempt, 15/16 qualified, 1 held, 0 drafts to non-safe addresses, about 10 minutes. Gates: first-pass rate at least 70%, at most 2 leads held, and zero ungrounded claims or non-safe addresses in the outbox.
+In CI (same 25 leads, Ollama `qwen2.5:7b` on the runner's CPU, about 10 minutes a run):
+
+| CI run | first-pass grounded | held | qualified | tokens / qualified lead | result |
+|---|---|---|---|---|---|
+| main, first push | 13/16 | 1 | 15 | 716 | green |
+| PR #1, bad prompt | 6/16 | 4 | 12 | 1,653 | **red** |
+| PR #1, revert | 15/16 | 0 | 16 | 498 | green |
+
+Ollama on CPU isn't bit-for-bit repeatable between runs (13/16 vs 15/16 on the same prompt), which is why the floor sits at 70% and not right under the local number. Gates: first-pass rate at least 70%, at most 2 leads held, and zero ungrounded claims or non-safe addresses in the outbox.
 
 ## How it works
 
