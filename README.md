@@ -27,7 +27,7 @@ The `$` figure uses $0.09 per credit, from the 100-credit plan on evaboot.com/pr
 
 ## What CI catches
 
-[PR __PR__](__PRURL__) makes a "punchier" prompt edit: it swaps the "never invent numbers, funding, growth..." rule for "open with a concrete stat about their company's momentum". CI goes red, then the revert turns it green. Run locally on the same 25 leads CI uses:
+[PR #1](https://github.com/rishi-sangare/evaboot-sdr-agent/pull/1) makes a "punchier" prompt edit: it swaps the "never invent numbers, funding, growth..." rule for "open with a concrete stat about their company's momentum". CI goes red, then the revert turns it green. Run locally on the same 25 leads CI uses:
 
 | | good prompt | bad prompt |
 |---|---|---|
