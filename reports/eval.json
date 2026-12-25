@@ -14,23 +14,25 @@
   "drafts_to_non_safe": []
  },
  "outbox": {
-  "drafts": 30,
+  "drafts": 29,
   "ungrounded": []
  },
  "grounding": {
   "drafted_leads": 30,
-  "qualified_leads": 30,
-  "ungrounded_after_retries": [],
+  "qualified_leads": 29,
+  "ungrounded_after_retries": [
+   "syn-038"
+  ],
   "errors": [],
   "claims_final": 96,
-  "claims_supported_final": 96,
-  "claim_grounding_rate_final": 1.0,
+  "claims_supported_final": 95,
+  "claim_grounding_rate_final": 0.9896,
   "claims_first_pass": 96,
   "claims_supported_first_pass": 88,
   "claim_grounding_rate_first_pass": 0.9167,
   "first_pass_grounded_drafts": 24,
   "first_pass_grounded_rate": 0.8,
-  "attempts_total": 37,
+  "attempts_total": 38,
   "personalized_drafts": 30,
   "unsupported_examples": [
    {
@@ -67,6 +69,27 @@
     "kind": "hiring",
     "text": "hiring",
     "sentence": "Hi Elena, I noticed Northrill Energy is hiring for RevOps and your company is growing by 12% in sales."
+   },
+   {
+    "lead": "syn-038",
+    "attempt": 1,
+    "kind": "metric_swap",
+    "text": "12% in sales",
+    "sentence": "Hi Elena, I noticed Northrill Energy is hiring for RevOps and your company is growing by 12% in sales."
+   },
+   {
+    "lead": "syn-038",
+    "attempt": 2,
+    "kind": "hiring",
+    "text": "hiring",
+    "sentence": "Hi Elena, I noticed Northrill Energy is hiring for RevOps."
+   },
+   {
+    "lead": "syn-038",
+    "attempt": 3,
+    "kind": "hiring",
+    "text": "hiring",
+    "sentence": "Hi Elena, I noticed Northrill Energy is hiring for RevOps."
    },
    {
     "lead": "syn-039",
@@ -108,25 +131,25 @@
   "usd_per_credit": 0.09,
   "evaboot_usd": 8.01,
   "llm_model": "mlx-community/Qwen2.5-7B-Instruct-4bit",
-  "prompt_tokens": 15494,
-  "completion_tokens": 2795,
+  "prompt_tokens": 16299,
+  "completion_tokens": 2863,
   "llm_usd": 0.0,
-  "credits_per_qualified_lead": 2.967,
-  "tokens_per_qualified_lead": 609.6,
-  "usd_per_qualified_lead": 0.267
+  "credits_per_qualified_lead": 3.069,
+  "tokens_per_qualified_lead": 660.8,
+  "usd_per_qualified_lead": 0.2762
  },
  "latency": {
-  "api_seconds": 0.45,
-  "draft_seconds": 89.5,
-  "draft_p50_s": 2.31,
-  "draft_p95_s": 7.37,
+  "api_seconds": 0.4,
+  "draft_seconds": 309.7,
+  "draft_p50_s": 7.61,
+  "draft_p95_s": 25.72,
   "mcp_tool_calls": 16,
   "polls": 6
  },
- "run_id": "20261225T173317Z-ad17",
+ "run_id": "20261225T173754Z-61d3",
  "prompt_hash": "87836ab596e8",
  "evaboot_mode": "mock",
  "min_first_pass": 0.7,
- "max_held": 1,
+ "max_held": 2,
  "failures": []
 }

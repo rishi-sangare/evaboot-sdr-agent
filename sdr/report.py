@@ -122,7 +122,8 @@ def index_html(m: dict, result, labels: dict, spans: list[dict]) -> str:
         left = (s["start_ns"] - t0) / (t1 - t0) * 100
         width = max((s["end_ns"] - s["start_ns"]) / (t1 - t0) * 100, 0.3)
         a = {k: v for k, v in s["attributes"].items()}
-        label = s["name"] + (f" · {a.get('lead.key', '')[-14:]}" if s["name"] == "lead" else "")
+        lead = labels.get(a.get("lead.key"), {}).get("lead_id", "") if s["name"] == "lead" else ""
+        label = s["name"] + (f" · {lead} · {a.get('lead.company', '')}" if lead else "")
         tip = html.escape(json.dumps(a, default=str)[:600])
         return (f"<div class='span' title='{tip}'><div class='name' style='padding-left:{depth * 14}px'>{html.escape(label)}</div>"
                 f"<div class='track'><div class='bar {'err' if a.get('grounding.grounded') is False else ''}' "
@@ -174,7 +175,7 @@ tr.muted td{{color:#888}} tr.bad td{{background:#fff4f4}} details p{{max-width:6
 <table><tr><th>lead</th><th>who</th><th>email verdict</th><th>gate</th><th>claims grounded</th><th>attempts</th><th>draft</th></tr>
 {''.join(rows)}</table>
 <h2>Trace</h2>
-<p><small>OpenTelemetry spans from reports/runs/{m['run_id']}/traces.jsonl. Hover a row for its attributes. Red = an attempt the grounding check rejected. Poll calls are collapsed.</small></p>
+<p><small>OpenTelemetry spans from reports/runs/{m['run_id']}/traces.jsonl (a copy is committed as reports/sample-trace.jsonl). Hover a row for its attributes. Red = an attempt the grounding check rejected. Poll calls are collapsed.</small></p>
 {''.join(lines)}
 </body></html>"""
 

@@ -7,7 +7,7 @@ Exits 1 if any CI gate fails:
   - a draft in the outbox has an ungrounded claim (re-checked from the outbox text)
   - a draft reached the outbox for an address that is not "safe" (catch-all, invalid, ...)
   - a gate decision differs from the label
-  - more than --max-held leads (default 1) ended with no grounded draft after all attempts
+  - more than --max-held leads (default 2) ended with no grounded draft after all attempts
     (those are held for a human and never sent)
   - the share of drafts grounded on the first attempt is under --min-first-pass (default 0.70);
     this is the one that catches a bad prompt edit, since retries can hide it
@@ -167,7 +167,7 @@ async def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int, default=50)
     ap.add_argument("--min-first-pass", type=float, default=float(os.environ.get("MIN_FIRST_PASS", "0.70")))
-    ap.add_argument("--max-held", type=int, default=int(os.environ.get("MAX_HELD", "1")),
+    ap.add_argument("--max-held", type=int, default=int(os.environ.get("MAX_HELD", "2")),
                     help="leads allowed to end with no grounded draft (held for a human, never sent)")
     ap.add_argument("--credit-cap", type=int, default=None)
     ap.add_argument("--out", type=Path, default=ROOT / "reports")

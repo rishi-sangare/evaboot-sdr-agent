@@ -4,3 +4,4 @@ __pycache__/
 state/
 .pytest_cache/
 reports/runs/
+docs/APPLICATION-DRAFT.md

@@ -164,11 +164,11 @@ To `caleb.ortiz@aurelithsecurity.example` (safe) · drafted · claims 3/3 · att
 
 ## syn-038 · Elena Berg, Head of Sales Development at Northrill Energy
 
-To `elena.berg@northrillenergy.example` (safe) · drafted · claims 3/3 · attempts 2
+To `elena.berg@northrillenergy.example` (safe) · ungrounded · claims 2/3 · attempts 3
 
 **Northwind Outreach: Enhancing Your Sales Efforts**
 
-> Hi Elena, I noticed Northrill Energy's growth of 12% in sales. At Northwind Outreach, we clean and enhance your lead lists to ensure your sales team focuses on the best prospects. Open to a short call next week to see if it fits?
+> Hi Elena, I noticed Northrill Energy is hiring for RevOps. At Northwind Outreach, we clean and enhance your lead lists to ensure your sales team focuses on the best prospects. Open to a short call next week to see if it fits?
 
 ## syn-039 · Aisha Sato, Head of Growth at Saltmarsh Labs
 

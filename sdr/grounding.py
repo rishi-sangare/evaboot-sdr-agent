@@ -52,6 +52,9 @@ TRIGGERS = [
      lambda r: bool(r.get("Recent LinkedIn Post")), "Recent LinkedIn Post"),
     ("previous_company", r"\b(previously|before joining|your time at|formerly|prior to joining)\b",
      lambda r: bool(r.get("Previous Company")), "Previous Company"),
+    # the only growth number an export has is headcount growth; pinning it on sales is a wrong claim
+    ("metric_swap", r"\b\d+(\.\d+)?\s?%\s+(\w+\s+){0,2}(in|of)\s+(sales|revenue|arr|bookings|pipeline|customers|users)\b"
+                    r"|\b(sales|revenue|pipeline|bookings|arr) (growth|grew|up|increase\w*)\b", None, None),
     ("funding", r"\b(rais(e|ed|ing) (a |your |their )?(round|series|seed|capital|money)|funding|funded|series [a-e]\b|investors?"
                 r"|valuation|ipo|acquisition|acquired)\b", None, None),
     ("relationship", r"\b(we met|met at|mutual (friend|connection)s?|our (last )?(chat|call|conversation)|as promised"
@@ -271,7 +274,7 @@ def check(body: str, record: dict, sender_facts: list[str], sender_names: list[s
             if len(v) > 3:
                 masked = masked.replace(v, " _ ")
         for name, pattern, ok, fld in TRIGGERS:
-            m = re.search(pattern, masked)
+            m = re.search(pattern, low if name == "metric_swap" else masked)   # the number itself is a record value
             if not m:
                 continue
             if ok is None:
@@ -294,7 +297,7 @@ def feedback(result: GroundingResult) -> str:
             if f.supported:
                 continue
             where = f'in "{c.sentence}"'
-            if f.kind in ("funding", "relationship", "performance", "hiring"):
+            if f.kind in ("funding", "relationship", "performance", "hiring", "metric_swap"):
                 why = "the lead record and sender facts say nothing about this. Remove it."
             elif f.kind == "tenure":
                 why = "does not match Months in Current Position. Use the exact field or drop it."

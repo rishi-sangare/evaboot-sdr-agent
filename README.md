@@ -12,12 +12,14 @@ From [`reports/eval-report.md`](reports/eval-report.md):
 |---|---|
 | Gate decisions that match the labels | 50/50 |
 | Drafts sent to a catch-all / invalid / unverified address | 0 |
-| Leads cleared by the gate / qualified (grounded draft in the outbox) | 30 / 30 |
-| Claims grounded in the final drafts | 96/96 |
+| Leads cleared by the gate / qualified (grounded draft in the outbox) | 30 / 29 |
+| Leads held for review (no grounded draft after 3 tries, never sent) | 1 |
+| Claims grounded in the final drafts | 95/96 (the 1 miss is in the held draft) |
+| Ungrounded claims in the outbox, re-checked from the outbox text | 0 |
 | Drafts fully grounded on the first attempt | 24/30 (CI floor 70%) |
 | Evaboot credits spent (mock, documented credit rules) | 89 (export 50, finder 6, verifier 33) |
-| Per qualified lead | 2.967 credits, 610 tokens, $0.267 |
-| Drafting time per lead, p50 / p95 | 2.31 s / 7.37 s on an M-series Mac |
+| Per qualified lead | 3.07 credits, 661 tokens, $0.28 |
+| Drafting time per lead, p50 / p95 | 7.6 s / 25.7 s (local MLX server shared with other jobs, so this swings with load) |
 
 The `$` figure uses $0.09 per credit, from the 100-credit plan on evaboot.com/pricing. LLM tokens are priced at $0 because the model runs locally. To price a hosted model, set `LLM_USD_PER_MTOK_IN` and `LLM_USD_PER_MTOK_OUT`.
 
@@ -32,9 +34,11 @@ The `$` figure uses $0.09 per credit, from the 100-credit plan on evaboot.com/pr
 | Drafts grounded on the first attempt | 15/16 | 6/16 |
 | Leads held for review (no grounded draft after 3 tries) | 0 | 3 |
 | Qualified leads (grounded draft in the outbox) | 16 | 13 |
-| Tokens per qualified lead | 501 | 1,516 |
+| Tokens per qualified lead | 501 | 1,525 |
 
 Retries hide most of a bad prompt: the checker sends the unsupported facts back and the model fixes them. So the CI gate also checks the first-pass rate, not only the outbox.
+
+The same 25 leads in CI with Ollama `qwen2.5:7b` on the runner's CPU, good prompt: 13/16 drafts grounded on the first attempt, 15/16 qualified, 1 held, 0 drafts to non-safe addresses, about 10 minutes. Gates: first-pass rate at least 70%, at most 2 leads held, and zero ungrounded claims or non-safe addresses in the outbox.
 
 ## How it works
 
@@ -54,7 +58,7 @@ The tool names match Evaboot's hosted MCP server (docs.evaboot.com/mcp-tools). T
 
 ### The checker is tested too
 
-[`evals/checker_cases.jsonl`](evals/checker_cases.jsonl) has 27 hand-labelled sentences: 10 grounded and 17 not ("congrats on the new role" with no job change, "raised a Series B", "your team grew 40%", "Quillmark Labs" when the company is Quillmark Freight, ...). `pytest` checks all 27. Known gaps, so they aren't hidden:
+[`evals/checker_cases.jsonl`](evals/checker_cases.jsonl) has 30 hand-labelled sentences: 11 grounded and 19 not ("congrats on the new role" with no job change, "raised a Series B", "your team grew 40%", "Quillmark Labs" when the company is Quillmark Freight, "8% growth in sales" when the 8% is headcount growth, ...). `pytest` checks all 30. That last rule came out of the eval itself: a retried draft turned the +12% headcount growth into "12% in sales", and the first version of the checker let it through. Known gaps, so they aren't hidden:
 - In a subject line, or at the start of a sentence, only words that are rare in English count as names. An invented "Blue Harbor" in those spots gets through. Mid-sentence it is caught.
 - It checks facts, not meaning. "Northwind helps with payroll" is a wrong claim about the sender, but it has no checkable fact in it, so it passes. An LLM judge on top would catch that, at more cost per lead. I left it out of the CI gate on purpose, because the gate has to give the same answer every time.
 
