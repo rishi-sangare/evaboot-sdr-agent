@@ -1,0 +1,78 @@
+name: eval
+
+# Every change runs the unit tests, then the agent end to end against the Evaboot mock with a
+# real LLM, and fails on: an ungrounded claim in the outbox, a draft to a catch-all or other
+# non-safe address, a gate decision that differs from the labels, or a first-pass grounding drop.
+#
+# No secret needed: the eval job starts Ollama on the runner and uses qwen2.5:7b on CPU, on the
+# first 25 leads (they cover every gate reason). If the repo has an LLM_API_KEY secret (any
+# OpenAI-compatible API) it uses that and runs all 50.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run pytest -q
+
+  eval:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EVABOOT_MODE: mock
+      HOSTED_KEY: ${{ secrets.LLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+
+      - name: LLM (hosted key)
+        if: env.HOSTED_KEY != ''
+        run: |
+          {
+            echo "LLM_API_KEY=$HOSTED_KEY"
+            echo "LLM_BASE_URL=${{ vars.LLM_BASE_URL || 'https://api.groq.com/openai/v1' }}"
+            echo "LLM_MODEL=${{ vars.LLM_MODEL || 'llama-3.3-70b-versatile' }}"
+            echo "EVAL_LIMIT=50"
+          } >> "$GITHUB_ENV"
+
+      - name: LLM (Ollama on the runner, no key)
+        if: env.HOSTED_KEY == ''
+        run: |
+          docker run -d --name ollama -p 11434:11434 -e OLLAMA_KEEP_ALIVE=-1 -e OLLAMA_NUM_PARALLEL=1 ollama/ollama
+          for _ in $(seq 1 30); do curl -fs localhost:11434/api/version && break; sleep 1; done
+          docker exec ollama ollama pull qwen2.5:7b > /dev/null
+          {
+            echo "LLM_BASE_URL=http://127.0.0.1:11434/v1"
+            echo "LLM_MODEL=qwen2.5:7b"
+            echo "LLM_TIMEOUT_S=300"
+            echo "EVAL_LIMIT=25"
+          } >> "$GITHUB_ENV"
+
+      - name: Eval suite
+        run: uv run python -m evals.run_eval --limit "$EVAL_LIMIT" --out ci-report
+
+      - name: Summary
+        if: always()
+        run: test -f ci-report/eval-report.md && cat ci-report/eval-report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: |
+            ci-report/
+            reports/runs/

@@ -1,0 +1,10 @@
+# The made-up company the demo SDR writes for. Everything the drafts may say about the sender
+# must be in `facts`; the grounding check treats this list as the sender's evidence.
+name: Alex Rivera
+company: Northwind Outreach
+facts:
+  - Northwind Outreach cleans outbound lead lists before a sequence starts.
+  - It drops catch-all and invalid addresses so bounce rates stay low.
+  - It plugs into the CRM the team already uses.
+  - It writes a first-touch email per lead using only what the lead record says.
+cta: Open to a short call next week to see if it fits?
